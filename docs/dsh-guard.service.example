@@ -1,0 +1,41 @@
+# dsh-guard systemd unit example — headless public-server deployment
+#
+#   sudo install -m 644 dsh-guard.service.example /etc/systemd/system/dsh-guard.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now dsh-guard
+#
+# Assumes: node >= 22 on PATH, the harness installed (dsh command available),
+# and credentials supplied via an environment file (chmod 600).
+
+[Unit]
+Description=DeepSeek Harness Web (dsh-guard protected)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dsh
+Group=dsh
+WorkingDirectory=/home/dsh
+EnvironmentFile=-/etc/dsh/guard.env
+
+# Loopback bind — pair this unit with a Caddy/Nginx TLS front (see docs/),
+# or expose directly by uncommenting the 0.0.0.0 line (the safety lock then
+# REQUIRES credentials, see /etc/dsh/guard.env below).
+Environment=DSH_HOME=/home/dsh/.dsh
+# Environment=DSH_GUARD_HOST=0.0.0.0
+Environment=DSH_GUARD_PORT=3080
+
+ExecStart=/usr/bin/dsh web
+Restart=on-failure
+RestartSec=5
+
+# Hardening (optional but recommended)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/dsh/.dsh
+
+[Install]
+WantedBy=multi-user.target

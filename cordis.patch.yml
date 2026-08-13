@@ -1,0 +1,24 @@
+# dsh-guard bundle patch layer.
+#
+# Applied as a profile bundle (dsh plugin --profile web add dsh-guard), this
+# layer replaces the stock unauthenticated webserver row
+# (@deepseek-ai/dsh-host-webserver) with the guarded server from this package.
+# Every HTTP route, WebSocket upgrade, and the SPA fallback is then protected
+# by dsh-guard's authentication before any harness logic runs.
+#
+# A patch replaces the targeted row's whole `config`, so the guarded row below
+# restates the standard host/port expressions. Credentials come from the
+# DSH_GUARD_* environment variables (highest precedence) or a `guard:` config
+# object added to this row by a later patch layer / the profile's own
+# cordis.patch.yml.
+
+- id: webserver
+  disabled: true
+
+- insert:
+    - id: guard-webserver
+      name: 'dsh-guard'
+      inject: [webStartup]
+      config:
+        host: !!js ctx.webStartup.host ?? '127.0.0.1'
+        port: !!js ctx.webStartup.port ?? 3080

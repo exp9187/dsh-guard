@@ -1,0 +1,36 @@
+# dsh-guard drop-in installation patch.
+#
+# 1. Copy standalone/guard.js into your web profile directory:
+#      cp standalone/guard.js $DSH_HOME/profiles/web/guard.js
+#    ($DSH_HOME is ~/.dsh by default)
+#
+# 2. Merge the two entries below into $DSH_HOME/profiles/web/cordis.patch.yml
+#    (the profile's own patch layer — the file is a top-level YAML array of
+#    patch entries, applied after every bundle layer).
+#
+# 3. Configure credentials through the DSH_GUARD_* environment variables
+#    (see README.zh.md) or through the `guard:` config object below.
+#
+# The first entry disables the stock unauthenticated webserver; the second
+# mounts the guarded replacement under a new row id. Any later patch that
+# used to target `webserver` must target `guard-webserver` instead.
+
+- id: webserver
+  disabled: true
+
+- insert:
+    - id: guard-webserver
+      name: './guard.js'
+      inject: [webStartup]
+      config:
+        # The guarded server inherits the standard host/port resolution.
+        host: !!js ctx.webStartup.host ?? '127.0.0.1'
+        port: !!js ctx.webStartup.port ?? 3080
+        # Optional row-level guard config (environment variables override it):
+        guard:
+          mode: auto
+          allowLoopback: true
+          # allowlist: ['10.0.0.0/8', '192.168.0.0/16']
+          # tokens: ['secret-token-1', 'sha256:abcd...']
+          # passwordHash: 'scrypt$16384$8$1$...'
+          # behindProxy: true   # when serving behind caddy/nginx

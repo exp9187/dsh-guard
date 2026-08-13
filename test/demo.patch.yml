@@ -1,0 +1,11 @@
+# Demo overlay: force authentication even for loopback clients, so opening
+# http://127.0.0.1:3100 in a local browser shows the login page.
+# NOTE: a patch replaces the row's whole config, so host/port are restated.
+- id: guard-webserver
+  config:
+    host: !!js ctx.webStartup.host ?? '127.0.0.1'
+    port: !!js ctx.webStartup.port ?? 3080
+    guard:
+      allowLoopback: false
+      behindProxy: true
+      minLoginIntervalMs: 0

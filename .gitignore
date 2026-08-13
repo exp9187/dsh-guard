@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# build artifacts
+*.tgz
+
+# test runtime artifacts (isolated DSH_HOME, logs, cookies)
+test/home/
+test/*.log
+test/*.out.log
+test/*.err.log
+test/cookies.txt
+test/demo-cookies.txt
+test/progress.log
+test/test-results.log
+test/boot*.log
+test/bundleboot.*
+test/diag.*
+test/hashboot.*
+test/miniwss.*
+
+# local scratch
+*.local
+.DS_Store

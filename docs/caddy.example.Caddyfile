@@ -1,0 +1,40 @@
+# dsh-guard behind Caddy (TLS termination + reverse proxy)
+#
+# dsh binds loopback (127.0.0.1:3080) with dsh-guard configured; Caddy handles
+# TLS and forwards. The guard's safety lock only sees the loopback bind, so
+# credentials MUST be configured on the dsh side (behindProxy: true).
+
+harness.example.com {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:3080 {
+		# Let dsh-guard see the real client IP.
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+```
+
+dsh side (systemd `Environment=` or shell):
+
+```bash
+export DSH_GUARD_PASSWORD_HASH='scrypt$16384$8$1$...'
+export DSH_GUARD_TOKENS='sha256:...'
+```
+
+profile `cordis.patch.yml` guard config:
+
+```yaml
+guard:
+  behindProxy: true          # trust X-Forwarded-For from 127.0.0.1/::1
+  cookieSecure: true         # behind TLS
+  hsts: true
+```
+
+Optional extra hardening in Caddy: rate-limit login attempts at the edge too —
+Caddy's built-in `rate_limit` plugin (v2.9+):
+
+```caddy
+	@login path /auth/login
+	rate_limit @login 5r/m
+```

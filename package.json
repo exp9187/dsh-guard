@@ -1,0 +1,46 @@
+{
+  "name": "dsh-guard",
+  "version": "1.0.0",
+  "description": "Authentication & safety-lock guard bundle for the DeepSeek Harness web profile: password login, API tokens, IP allowlist, brute-force lockout, and a fail-loud exposed-bind invariant for headless Linux deployments.",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "security",
+    "auth",
+    "guard",
+    "bundle"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "dsh-guard-hash": "lib/hash-password.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./standalone/guard.js": "./standalone/guard.js",
+    "./standalone/hash-password.js": "./standalone/hash-password.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/*.js",
+    "standalone/*.js",
+    "standalone/install.patch.yml",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md",
+    "README.zh.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-host-webserver": "^0.1.0-rc.6",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  }
+}
